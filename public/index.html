@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank Organization - Blood Bank Management System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        /* Modern Flat Design Color Palette - Dark Theme */
+        :root {
+            --primary-black: #1a1a1a;  /* Very dark gray/off-black */
+            --dark-gray: #2c2c2c;      /* Slightly lighter dark gray */
+            --light-gray: #a0a0a0;     /* Muted light gray for text */
+            --white: #f0f0f0;          /* Off-white for main text */
+            --accent-red: #e74c3c;     /* Alizarin for blood emphasis/danger */
+            --darker-red: #c0392b;     /* Pomegranate for deeper red */
+            --accent-blue: #3498db;    /* Peter River for secondary actions/info */
+            --accent-green: #2ecc71;   /* Emerald for success */
+
+            /* Backgrounds */
+            --body-bg: #121212;        /* Even darker for body background */
+            --container-bg: var(--dark-gray); /* Main container background */
+            --header-bg: var(--primary-black);
+            --tab-bg: var(--dark-gray);
+            --table-header-bg: #3a3a3a; /* Darker gray for table headers */
+            --table-row-hover: #383838; /* Slightly lighter dark for row hover */
+            --modal-bg: #2a2a2a;        /* Modal background */
+            --input-bg: #353535;        /* Input background */
+            --card-bg: #333333;         /* Card background */
+
+            /* Borders */
+            --border-color-dark: #444444; /* Darker border for separation */
+            --border-color-light: #555555; /* Lighter border for elements */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--white);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            background: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.4); /* Stronger, darker shadow */
+            overflow: hidden;
+            border: 1px solid var(--border-color-dark);
+        }
+
+        .header {
+            background: var(--header-bg);
+            color: var(--white);
+            padding: 2.5rem 1rem 2rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--darker-red); /* Accent red line */
+        }
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 0.5em;
+            letter-spacing: -1px;
+            color: var(--accent-red); /* Make the main title pop */
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: var(--light-gray);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--tab-bg);
+            border-bottom: 2px solid var(--border-color-dark);
+        }
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 18px;
+            background: none;
+            border: none;
+            font-size: 1.04em;
+            font-weight: 600;
+            color: var(--light-gray);
+            cursor: pointer;
+            border-radius: 0;
+            outline: none;
+            transition: background 0.2s, color 0.2s, border-bottom 0.2s;
+        }
+
+        .nav-tab.active, .nav-tab:hover {
+            background: var(--dark-gray);
+            color: var(--white);
+            border-bottom: 2px solid var(--accent-red); /* Highlight active tab with accent red */
+        }
+
+        .content {
+            padding: 35px 32px;
+            background: var(--container-bg);
+            color: var(--white);
+        }
+
+        .search-box input {
+            background: var(--input-bg);
+            color: var(--white);
+            border: 1px solid var(--border-color-light);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .search-box input::placeholder {
+            color: var(--light-gray);
+        }
+        .search-box input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+
+        .stats-grid {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            color: var(--accent-red);
+            padding: 2em 1.4em;
+            border-radius: 13px;
+            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            min-width: 210px;
+            text-align: center;
+            margin-bottom: 8px;
+            transition: transform .18s;
+            border: 1px solid var(--border-color-dark);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.6em;
+            font-weight: 700;
+            color: var(--white); /* Numbers should stand out */
+            margin-bottom: .3em;
+        }
+
+        .stat-label {
+            font-size: 1.07em;
+            color: var(--light-gray);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 11px;
+            margin-top: 18px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.2);
+            background: var(--dark-gray);
+            border: 1px solid var(--border-color-dark);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+            font-size: 1.13em;
+        }
+
+        th, td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color-dark);
+        }
+
+        th {
+            background: var(--table-header-bg);
+            color: var(--light-gray);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.93em;
+        }
+
+        tr {
+            transition: background 0.25s;
+        }
+
+        tr:hover {
+            background: var(--table-row-hover);
+        }
+
+        .blood-type {
+            display: inline-block;
+            padding: 7px 18px;
+            border-radius: 13px;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 0.97em;
+            background: var(--accent-red); /* Keep blood type red */
+        }
+
+        .status {
+            padding: 7px 15px;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 0.98em;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .status.available {
+            background: rgba(46, 204, 113, 0.2); /* Light green tint */
+            color: var(--accent-green);
+        }
+
+        .status.low {
+            background: rgba(241, 196, 15, 0.2); /* Light yellow tint */
+            color: #f1c40f; /* Sunflower yellow */
+        }
+
+        .status.critical {
+            background: rgba(231, 76, 60, 0.2); /* Light red tint */
+            color: var(--accent-red);
+        }
+
+        .btn {
+            background: var(--accent-blue); /* Main button color */
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background 0.18s, transform .18s;
+        }
+        .btn:hover {
+            background: #2980b9; /* Darker blue on hover */
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: var(--accent-red);
+        }
+        .btn-danger:hover {
+            background: var(--darker-red);
+        }
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark-text); /* Use dark text for secondary on light background */
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 17px;
+            border: 2px solid var(--border-color-light);
+            border-radius: 10px;
+            font-size: 1.04em;
+            background: var(--input-bg);
+            color: var(--white); /* Text color in input */
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 6px;
+            transition: border-color .2s, background .2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-blue);
+            background: var(--dark-gray); /* Slightly different on focus */
+            outline: none;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--light-gray);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            font-size: 1em;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 3;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); /* Darker overlay */
+        }
+        .modal-content {
+            background: var(--modal-bg);
+            padding: 38px 40px;
+            border-radius: 10px;
+            margin: 5% auto;
+            width: 95%; max-width: 420px;
+            position: relative;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            border: 1.5px solid var(--border-color-dark);
+            color: var(--white);
+        }
+        .modal-content h2 {
+            color: var(--accent-red);
+            margin-bottom: 20px;
+        }
+        .close {
+            position: absolute;
+            right: 18px; top: 18px;
+            color: var(--light-gray);
+            font-size: 2rem;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .close:hover {
+            color: var(--white);
+            background: var(--dark-gray);
+            border-radius: 50%;
+        }
+
+        /* Alert styles */
+        .alert {
+            padding: 15px 24px;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: 500;
+            margin-bottom: 18px;
+            border-left: 6px solid;
+            background: var(--dark-gray); /* General alert background */
+            color: var(--white);
+        }
+        .alert-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--accent-green);
+            border-left-color: var(--accent-green);
+        }
+        .alert-error {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--accent-red);
+            border-left-color: var(--accent-red);
+        }
+
+        /* Footer styles */
+        .footer {
+            background: var(--primary-black);
+            color: var(--light-gray);
+            padding: 44px 30px 12px 30px;
+            margin-top: 55px;
+            border-top: 1px solid var(--border-color-dark);
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .footer-section {
+            flex: 1;
+            min-width: 280px;
+            margin-bottom: 20px;
+        }
+        .footer-section h3 {
+            color: var(--accent-red); /* Footer headings also red */
+            font-weight: 700;
+            font-size: 1.3em;
+            margin-bottom: 13px;
+        }
+        .footer-section p, .footer-section li {
+            line-height: 1.7;
+            font-size: 1em;
+            color: var(--light-gray);
+            list-style: none;
+            padding-left: 0;
+        }
+        .footer-bottom {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 10px;
+            font-size: 1em;
+            color: #888888; /* Slightly darker gray for copyright */
+            border-top: 1px solid #333333;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .stats-grid { flex-direction: column; }
+            .content { padding: 15px; }
+            .header h1 { font-size: 1.8em; }
+            .modal-content { width: 99%; max-width: 98vw; padding: 12px 6px; }
+            .footer-content { flex-direction: column; align-items: center; }
+        }
+        @media (max-width: 500px) {
+            .nav-tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩸 Blood Bank Organization</h1>
+            <p>Advanced Blood Bank Management • Saving Lives Through Innovation</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('donors')">Donors</button>
+            <button class="nav-tab" onclick="showTab('inventory')">Inventory</button>
+            </div>
+
+        <div class="content">
+            <div id="donors" class="tab-content active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Donor Management</h2>
+                    <button class="btn" onclick="showAddDonorModal()">Add New Donor</button>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" placeholder="Search donors..." id="donorSearch" onkeyup="searchDonors()">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Donor ID</th>
+                                <th>Name</th>
+                                <th>Blood Type</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Last Donation</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donorsTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="inventory" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Blood Inventory</h2>
+                    <button class="btn" onclick="showAddBloodModal()">Add Blood Unit</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Blood Type</th>
+                                <th>Donor Name</th>
+                                <th>Collection Date</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            </div>
+    </div>
+
+    <div id="donorModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('donorModal')">&times;</span>
+            <h2>Add New Donor</h2>
+            <form id="donorForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="donorName">Full Name</label>
+                        <input type="text" id="donorName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="donorBloodType">Blood Type</label>
+                        <select id="donorBloodType" required>
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="donorPhone">Phone Number</label>
+                        <input type="tel" id="donorPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="donorEmail">Email</label>
+                        <input type="email" id="donorEmail" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="donorAddress">Address</label>
+                    <textarea id="donorAddress" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn">Add Donor</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="bloodModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('bloodModal')">&times;</span>
+            <h2>Add Blood Unit</h2>
+            <form id="bloodForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bloodType">Blood Type</label>
+                        <select id="bloodType" required>
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="donorSelect">Select Donor</label>
+                        <select id="donorSelect" required>
+                            <option value="">Select Donor</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="collectionDate">Collection Date</label>
+                    <input type="date" id="collectionDate" required>
+                </div>
+                <button type="submit" class="btn">Add Blood Unit</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="requestModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('requestModal')">&times;</span>
+            <h2>New Blood Request</h2>
+            <form id="requestForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name</label>
+                        <input type="text" id="patientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="requestBloodType">Blood Type</label>
+                        <select id="requestBloodType" required>
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="unitsNeeded">Units Needed</label>
+                        <input type="number" id="unitsNeeded" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select id="priority" required>
+                            <option value="">Select Priority</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="hospital">Hospital</label>
+                    <input type="text" id="hospital" required>
+                </div>
+                <button type="submit" class="btn">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About Blood Bank Organization</h3>
+                <p>Blood Bank Organization is a cutting-edge blood bank management system designed to streamline blood donation processes and save lives through efficient inventory management. Our platform connects donors, hospitals, and blood banks in a seamless digital ecosystem.</p>
+                <p>Founded in 2024, we are committed to revolutionizing healthcare through innovative technology solutions that make blood donation and distribution more accessible and efficient.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <ul>
+                    <li><strong>Address:</strong> 123 Healthcare Avenue, Medical District, New York, NY 10001</li>
+                    <li><strong>Phone:</strong> +1 (555) 123-BLOOD</li>
+                    <li><strong>Email:</strong> contact@bloodbank.org</li>
+                    <li><strong>Emergency Hotline:</strong> +1 (555) 911-HELP</li>
+                    <li><strong>Office Hours:</strong> 24/7 Emergency Support</li>
+                    <li><strong>Support:</strong> support@bloodbank.org</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Blood Bank Organization. All rights reserved. | Saving Lives Through Technology</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://blood-bank-main.onrender.com/api';
+
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const navTabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            navTabs.forEach(navTab => navTab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'donors') loadDonors();
+            if (tabName === 'inventory') loadInventory();
+            // loadRequests() call removed as the tab is gone
+        }
+
+        function showAddDonorModal() {
+            document.getElementById('donorModal').style.display = 'block';
+        }
+
+        function showAddBloodModal() {
+            document.getElementById('bloodModal').style.display = 'block';
+            loadDonorDropdown();
+        }
+
+        // showAddRequestModal() call removed as the tab is gone, but the function is kept if you need to trigger it internally
+        function showAddRequestModal() {
+            document.getElementById('requestModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        async function loadDonorDropdown() {
+            const donors = await apiCall('/donors');
+            if (donors) {
+                const select = document.getElementById('donorSelect');
+                select.innerHTML = '<option value="">Select Donor</option>' +
+                    donors.map(donor =>
+                        `<option value="${donor._id}">${donor.name} (${donor.bloodType}) - ${donor.phone}</option>`
+                    ).join('');
+            }
+        }
+
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    showAlert(`API Error: ${errorData.message || response.statusText}`, 'error');
+                    return null;
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showAlert('Connection error. Please check if the server is running or try again later.', 'error');
+                return null;
+            }
+        }
+
+        async function loadDonors() {
+            const donors = await apiCall('/donors');
+            if (!donors) return;
+            const tbody = document.getElementById('donorsTable');
+            tbody.innerHTML = donors.map(donor => `
+                <tr>
+                    <td><small>${donor._id.substring(0, 8)}...</small></td>
+                    <td>${donor.name}</td>
+                    <td><span class="blood-type">${donor.bloodType}</span></td>
+                    <td>${donor.phone}</td>
+                    <td>${donor.email}</td>
+                    <td>${donor.lastDonation ? new Date(donor.lastDonation).toLocaleDateString() : 'Never'}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteDonor('${donor._id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadInventory() {
+            const inventory = await apiCall('/inventory');
+            const donors = await apiCall('/donors');
+            if (!inventory || !donors) return;
+
+            const donorMap = new Map(donors.map(donor => [donor._id, donor.name]));
+
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = inventory.map(item => {
+                const donorName = donorMap.get(item.donorId) || 'Unknown Donor';
+                const collectionDate = new Date(item.collectionDate).toLocaleDateString();
+                const expiryDate = new Date(item.expiryDate).toLocaleDateString();
+                const statusClass = item.status.toLowerCase();
+                return `
+                    <tr>
+                        <td><span class="blood-type">${item.bloodType}</span></td>
+                        <td>${donorName}</td>
+                        <td>${collectionDate}</td>
+                        <td>${expiryDate}</td>
+                        <td><span class="status ${statusClass}">${item.status}</span></td>
+                        <td>
+                            <button class="btn btn-danger" onclick="deleteBloodUnit('${item._id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // loadRequests() function removed as the tab/content is gone
+        // async function loadRequests() { ... }
+
+        document.getElementById('donorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const donorData = {
+                name: document.getElementById('donorName').value,
+                bloodType: document.getElementById('donorBloodType').value,
+                phone: document.getElementById('donorPhone').value,
+                email: document.getElementById('donorEmail').value,
+                address: document.getElementById('donorAddress').value
+            };
+            const result = await apiCall('/donors', 'POST', donorData);
+            if (result && result.success) {
+                showAlert('Donor added successfully!', 'success');
+                closeModal('donorModal');
+                document.getElementById('donorForm').reset();
+                loadDonors();
+            } else {
+                showAlert(result.message || 'Failed to add donor.', 'error');
+            }
+        });
+
+        document.getElementById('bloodForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const bloodData = {
+                bloodType: document.getElementById('bloodType').value,
+                donorId: document.getElementById('donorSelect').value,
+                collectionDate: document.getElementById('collectionDate').value
+            };
+            const result = await apiCall('/inventory', 'POST', bloodData);
+            if (result && result.success) {
+                showAlert('Blood unit added successfully!', 'success');
+                closeModal('bloodModal');
+                document.getElementById('bloodForm').reset();
+                loadInventory();
+            } else {
+                showAlert(result.message || 'Failed to add blood unit.', 'error');
+            }
+        });
+
+        // Event listener for requestForm removed as the tab is gone.
+        // If you still intend to use the request form internally, you'd need a separate trigger.
+        // document.getElementById('requestForm').addEventListener('submit', async (e) => { ... });
+
+        async function deleteDonor(id) {
+            if (confirm('Are you sure you want to delete this donor? This action cannot be undone.')) {
+                const result = await apiCall(`/donors/${id}`, 'DELETE');
+                if (result && result.success) {
+                    showAlert('Donor deleted successfully!', 'success');
+                    loadDonors();
+                } else {
+                    showAlert(result.message || 'Failed to delete donor.', 'error');
+                }
+            }
+        }
+
+        async function deleteBloodUnit(id) {
+            if (confirm('Are you sure you want to delete this blood unit? This action cannot be undone.')) {
+                const result = await apiCall(`/inventory/${id}`, 'DELETE');
+                if (result && result.success) {
+                    showAlert('Blood unit deleted successfully!', 'success');
+                    loadInventory();
+                } else {
+                    showAlert(result.message || 'Failed to delete blood unit.', 'error');
+                }
+            }
+        }
+
+        // deleteRequest() function removed as the tab/content is gone
+        // async function deleteRequest(id) { ... }
+
+        // fulfillRequest() function removed as the tab/content is gone
+        // async function fulfillRequest(id) { ... }
+
+        function searchDonors() {
+            const searchTerm = document.getElementById('donorSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#donorsTable tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            const contentArea = document.querySelector('.content');
+            if (contentArea) {
+                contentArea.insertBefore(alertDiv, contentArea.firstChild);
+            }
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('donors'); // Default to donors tab on load
+        });
+    </script>
+</body>
+</html>
